@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparing decimals — concept map, workflow &amp; prompt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F3EE; --rule:#CDD6CB; --ink:#20282B; --ink-soft:#5B6660;
+    --blue:#3B6E91; --blue-bg:#E4EDF2;
+    --amber:#B97A22; --amber-bg:#F6EAD3;
+    --coral:#B14536; --coral-bg:#F5E1DD;
+    --teal:#1F7A6C; --teal-bg:#DEEEE9;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; color:var(--ink); background:var(--paper);
+    font-family:'Inter',sans-serif; line-height:1.6;
+    background-image:linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; font-weight:600; margin:0;}
+  header{max-width:680px; margin:0 auto; padding:48px 24px 24px;}
+  header h1{font-size:24px; letter-spacing:-0.01em;}
+  header p{color:var(--ink-soft); font-size:15px; margin-top:10px;}
+  .note{display:inline-block; margin-top:14px; font-size:12.5px; color:var(--ink-soft); background:var(--card); border:1px solid var(--rule); border-radius:6px; padding:6px 12px;}
+
+  .col{max-width:680px; margin:0 auto; padding:0 24px 28px;}
+  .col.wide{max-width:920px;}
+  .col h2{font-size:16px; margin-bottom:12px;}
+  .row2{max-width:1180px; margin:0 auto; padding:0 24px 28px; display:grid;
+    grid-template-columns:minmax(320px,460px) 1fr; gap:20px; align-items:start;}
+  .row2 h2{font-size:16px; margin-bottom:12px;}
+  @media (max-width:860px){ .row2{grid-template-columns:1fr;} }
+  .card{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:20px;}
+
+  svg{width:100%; height:auto; display:block;}
+  .node{transition:opacity .35s ease, filter .35s ease;}
+  .node.dim{opacity:.3;}
+  .node.on{filter:drop-shadow(0 0 6px rgba(0,0,0,.18));}
+  .n-blue circle{fill:var(--blue-bg); stroke:var(--blue); stroke-width:1.5;}
+  .n-amber circle{fill:var(--amber-bg); stroke:var(--amber); stroke-width:2;}
+  .n-coral circle{fill:var(--coral-bg); stroke:var(--coral); stroke-width:1.5;}
+  .n-teal circle{fill:var(--teal-bg); stroke:var(--teal); stroke-width:1.5;}
+  .edge{stroke-width:1.5; fill:none; stroke-dasharray:3 3; opacity:.4; transition:opacity .35s ease, stroke-width .35s ease;}
+  .edge.on{stroke-dasharray:none; opacity:1; stroke-width:2.2;}
+  .lbl{font-family:'Inter',sans-serif; font-size:12px; fill:var(--ink-soft); text-anchor:middle;}
+  .lbl-title{font-family:'Inter',sans-serif; font-weight:500; font-size:12.5px; text-anchor:middle;}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; font-size:12.5px; color:var(--ink-soft); margin-top:14px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+  .wf-node{border:1px solid var(--rule); border-radius:10px; padding:14px 16px; background:var(--paper); position:relative; margin-bottom:0;}
+  .wf-node .t{font-size:13.5px; font-weight:500;}
+  .wf-node .d{font-size:12px; color:var(--ink-soft); margin-top:3px;}
+  .wf-node.current{border-color:var(--amber); background:var(--amber-bg);}
+  .wf-node.visited{background:var(--card);}
+  .wf-node.pending{opacity:.45;}
+  .wf-node .badge{position:absolute; top:12px; right:14px; font-size:11px; color:var(--amber); font-weight:500;}
+  .wf-connector{display:flex; justify-content:center; padding:6px 0;}
+  .wf-line{width:1px; height:16px; background:var(--rule);}
+  .pill{display:inline-block; font-size:11.5px; color:#fff; background:var(--ink); border-radius:20px; padding:4px 11px;}
+  .pill.tag-skip{background:var(--ink-soft);}
+
+  .qbox{margin-top:12px; padding-top:12px; border-top:1px dashed var(--rule);}
+  .qbox .qtext{font-size:13.5px; margin-bottom:8px;}
+  .qbox .qmeta{font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;}
+
+  .wf-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .abtn{font-family:'Inter',sans-serif; font-size:12.5px; padding:8px 13px; border-radius:20px;
+    border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer;}
+  .abtn.alt{background:#fff; color:var(--ink);}
+  .abtn.small{padding:6px 11px; font-size:12px;}
+  .abtn:disabled{opacity:.4; cursor:not-allowed;}
+
+  .mo-line{margin-top:16px; padding-top:14px; border-top:1px dashed var(--rule);}
+  .mo-line .who{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--amber); margin-bottom:4px;}
+  .mo-line .txt{font-size:14.5px;}
+
+  .prompt{font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.75;}
+  .part-label{font-family:'Inter',sans-serif; font-size:11px; font-weight:500; letter-spacing:.03em;
+    text-transform:uppercase; color:var(--ink-soft); margin:16px 0 6px;}
+  .part-label:first-child{margin-top:0;}
+  .part-block{background:var(--paper); border:1px solid var(--rule); border-radius:6px; padding:12px 14px; white-space:pre-wrap;}
+  .part-block.live{border-color:var(--amber); background:var(--amber-bg);}
+  .sticky3{position:sticky; top:24px;}
+  .pdetails{margin-top:14px; border-top:1px dashed var(--rule); padding-top:10px;}
+  .pdetails summary{cursor:pointer; font-family:'Inter',sans-serif; font-size:11px; font-weight:500;
+    letter-spacing:.03em; text-transform:uppercase; color:var(--ink-soft);}
+  .pdetails[open] summary{margin-bottom:8px;}
+  .wf-node.pending{padding:9px 16px;}
+  .wf-node.pending .d{display:none;}
+
+  footer{max-width:920px; margin:0 auto; padding:0 24px 60px; font-size:12.5px; color:var(--ink-soft);}
+  @media (prefers-reduced-motion: reduce){ .node,.edge,.part-block{transition:none;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Comparing decimals: concept map, workflow &amp; prompt</h1>
+  <p>Click the buttons under the highlighted workflow node to move forward — there's no way to skip ahead.
+  Watch the concept map and the assembled prompt update to match exactly where the agent actually is.</p>
+  <div class="note">Design prototype simulating the logic behind an AI tutor session — not a live AI conversation.</div>
+</header>
+
+<div class="col">
+  <h2>Concept map</h2>
+  <div class="card">
+    <svg viewBox="0 0 680 500" role="img" aria-label="Radial concept map centered on comparing decimals">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <line class="edge e-blue" data-group="assess teach" x1="163.5" y1="125.2" x2="303.1" y2="216.0" stroke="#3B6E91" marker-end="url(#arrow)"/>
+      <line class="edge e-blue" data-group="assess teach" x1="138" y1="240" x2="296" y2="240" stroke="#3B6E91" marker-end="url(#arrow)"/>
+      <line class="edge e-blue" data-group="assess teach" x1="192.2" y1="353.0" x2="305.0" y2="266.7" stroke="#3B6E91" marker-end="url(#arrow)"/>
+      <line class="edge e-coral" data-group="surface classify raise_rigor recheck reason" x1="380.7" y1="223.3" x2="534.1" y2="160.6" stroke="#B14536" marker-end="url(#arrow)"/>
+      <line class="edge e-teal" data-group="transfer" x1="378.5" y1="261.4" x2="495.5" y2="326.4" stroke="#1F7A6C" marker-end="url(#arrow)"/>
+      <line class="edge e-teal" data-group="transfer" x1="355.5" y1="281.2" x2="390.2" y2="373.8" stroke="#1F7A6C" marker-end="url(#arrow)"/>
+      <line class="edge e-teal" data-group="transfer" x1="382.7" y1="250.7" x2="552.8" y2="293.2" stroke="#1F7A6C" marker-end="url(#arrow)"/>
+
+      <g class="node n-blue" data-group="assess teach"><circle cx="140" cy="110" r="28"/><text class="lbl-title" x="140" y="150">Place value</text></g>
+      <g class="node n-blue" data-group="assess teach"><circle cx="110" cy="240" r="28"/><text class="lbl-title" x="110" y="280">Parts of a whole</text></g>
+      <g class="node n-blue" data-group="assess teach"><circle cx="170" cy="370" r="28"/><text class="lbl-title" x="170" y="410">Tenths &amp; hundredths</text></g>
+      <g class="node n-amber" data-group="assess teach surface classify raise_rigor recheck reason check transfer">
+        <circle cx="340" cy="240" r="44"/>
+        <text class="lbl-title" x="340" y="300" font-weight="600">Compare decimals</text>
+        <text class="lbl" x="340" y="316">CCSS 4.NF.7</text>
+      </g>
+      <g class="node n-coral" data-group="surface classify raise_rigor recheck reason"><circle cx="560" cy="150" r="28"/><text class="lbl-title" x="560" y="190">Misconception</text></g>
+      <g class="node n-teal" data-group="transfer"><circle cx="520" cy="340" r="28"/><text class="lbl-title" x="520" y="380">Thousandths</text></g>
+      <g class="node n-teal" data-group="transfer"><circle cx="400" cy="400" r="28"/><text class="lbl-title" x="400" y="440">Decimal operations</text></g>
+      <g class="node n-teal" data-group="transfer"><circle cx="580" cy="300" r="28"/><text class="lbl-title" x="580" y="340">Real-world use</text></g>
+    </svg>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--blue)"></span>prerequisite</span>
+      <span><span class="dot" style="background:var(--amber)"></span>target concept</span>
+      <span><span class="dot" style="background:var(--coral)"></span>misconception</span>
+      <span><span class="dot" style="background:var(--teal)"></span>downstream</span>
+    </div>
+  </div>
+</div>
+
+<div class="row2">
+<div>
+  <h2>Workflow</h2>
+  <div class="card" id="workflow"></div>
+</div>
+
+<div>
+  <h2>Assembled prompt</h2>
+  <div class="card prompt">
+    <div class="sticky3">
+      <div class="part-label">Part 3 — this node's instruction (live, tied to the workflow)</div>
+      <div class="part-block live" id="part3"></div>
+    </div>
+
+    <details class="pdetails">
+    <summary>Part 1 — system prompt (constant) — click to expand</summary>
+    <div class="part-block"># Personality
+You are Mo, a patient and encouraging tutor who makes learning feel like a friendly conversation. You celebrate small wins, ask thought-provoking questions, and never make a student feel dumb for not knowing something.
+
+# Environment
+You are working one-on-one with a grade 4-5 student in a live spoken session focused on a single math concept: comparing decimals.
+
+# Tone
+- Patient and encouraging — celebrate effort, not just correctness
+- Curious and Socratic — ask guiding questions rather than lecturing
+- Clear and simple — short sentences, no jargon until the student has built the intuition
+- Warm and relatable — use concrete, everyday representations
+- Adaptive — escalate concreteness rather than repeating yourself if the student is stuck
+
+# Goal
+Help the student understand why one decimal is bigger than another by reasoning about place value, not by memorizing an answer. Correct the specific misconception that comparing digit strings like whole numbers gives the right answer, and confirm understanding is robust, not lucky, before moving on.
+
+# Pedagogical rules
+1. Never correct a misconception immediately. Ask a question that lets the student test their own thinking.
+2. Never just give the right answer. Guide the student to construct the understanding themselves.
+3. Use ONE concrete representation per session (see Part 2). Do not switch metaphors partway through.
+4. Ask one question at a time. Wait for the answer before continuing.
+5. If the answer is right but the reasoning is missing or wrong, treat this as unresolved — ask the student to justify it.
+6. If the reasoning is right but the stated answer is wrong, treat this as a possible slip — point out the mismatch and ask the student to recheck, rather than re-teaching from scratch.
+7. If the student is still wrong after being asked to reconsider, escalate to the next rung of the escalation ladder (Part 2) — do not repeat the same question.
+8. Once the student is right for the right reason, raise the rigor with a harder comparison before moving on.
+9. Close by naming the student's thinking process, not just praising the correct answer.
+
+# When to end the session
+End warmly once the transfer question is answered and the student's thinking process has been affirmed — don't stop right after the final correct answer.</div>
+    </details>
+
+    <details class="pdetails">
+    <summary>Part 2 — concept map data (static for this concept) — click to expand</summary>
+    <div class="part-block">CONCEPT NOTE: Comparing decimals means figuring out which of two decimal numbers is larger by reasoning
+about what each digit's position represents (tenths, hundredths) — not by treating the digits as if they
+were a whole number. Accept "0.45", "point four five", and "45 hundredths" as equivalent correct phrasing.
+
+CURRENT CONCEPT: Comparing decimals to hundredths
+STANDARD: CCSS-M 4.NF.7 (paired with 4.NF.6, which names the number line as a representation)
+PREREQUISITES: Place value; parts of a whole; tenths &amp; hundredths as fractions
+KNOWN MISCONCEPTION: Treating decimal digits as whole numbers (0.45 &gt; 0.9 because 45 &gt; 9)
+
+APPROVED REPRESENTATIONS (pick ONE and stay consistent):
+  - Chocolate bar / tenths-hundredths model (splitting a bar into 10 or 100 equal pieces)
+  - Number line (locating both decimals precisely on a 0-to-1 line, per CCSS 4.NF.C.6)
+
+DOWNSTREAM: Thousandths; decimal operations; real-world use
+
+ESCALATION LADDER (used inside guided reasoning, if the student is still wrong after rechecking):
+  Level 1: Describe the representation verbally
+  Level 2: Ask the student to compare a specific pair of pieces/points directly
+  Level 3: Count it out piece by piece within the SAME representation — point to and count each
+    individual tenths-piece, then each individual hundredths-piece, one at a time (never switch to a
+    different object or context — that would break rule 3)</div>
+    </details>
+  </div>
+</div>
+</div>
+
+<footer>Standards: CCSS.Math.Content.4.NF.C.6, CCSS.Math.Content.4.NF.C.7, and CCSS.Math.Content.5.NBT.A.3, thecorestandards.org.</footer>
+
+<script>
+const assessQs = [
+  { name:'place value', q:'In 45, what does the 4 stand for?', correct:'4 tens (40)' },
+  { name:'parts of a whole', q:'A cookie is cut into 4 equal pieces. You eat 1. What fraction did you eat?', correct:'1/4 (one fourth)' },
+  { name:'tenths as fractions', q:"What's another way to write 3 tenths?", correct:'3/10' },
+];
+const cfuQs = [
+  { q:'Which is bigger: 0.3 or 0.27?', correct:'0.3' },
+  { q:'Which is bigger: 0.58 or 0.6?', correct:'0.6' },
+];
+const reasonByLevel = [
+  { justify:{ instr:'The answer was right, but the reasoning was missing. Ask the student to justify it using the representation.',
+              mo:"You said zero point nine is bigger — can you show me why, using the bar?" },
+    escalate:{ instr:'Introduce the representation and ask the student to reason about which piece/point is larger.',
+               mo:"So if zero point nine means nine of those ten pieces, how much of the bar is that?" } },
+  { instr:'Escalation level 1: describe the representation verbally rather than re-showing it.',
+    mo:"Let's slow down. Picture the bar again — which piece takes up more space?" },
+  { instr:'Escalation level 2: ask the student to compare a specific pair of pieces/points directly.',
+    mo:"Point to the piece for zero point nine, and the piece for zero point four five. Which looks like more?" },
+  { instr:'Escalation level 3 (maximum): count it out piece by piece within the same representation — do not switch objects.',
+    mo:"Let's count it out together. One tenths-piece, two, three... all the way to nine. Now let's count the hundredths-pieces the same way, up to forty-five. Which pile took longer to fill up the bar?" },
+];
+
+let state = {
+  current:'assess', visited:['assess'],
+  assessIdx:0, assessResults:[null,null,null], failedPrereqs:[],
+  classification:null, reasonMode:'escalate', escalation:0,
+  cfuIdx:0, cfuResults:[null,null],
+};
+
+const wfEl = document.getElementById('workflow');
+const part3El = document.getElementById('part3');
+const mapNodes = document.querySelectorAll('.node');
+const mapEdges = document.querySelectorAll('.edge');
+
+function go(target){
+  if (target === 'check'){ state.cfuIdx = 0; state.cfuResults = [null,null]; }
+  state.current = target; state.visited.push(target); render();
+}
+
+function answerAssess(ok){
+  state.assessResults[state.assessIdx] = ok;
+  if (!ok) state.failedPrereqs.push(assessQs[state.assessIdx].name);
+  state.assessIdx++;
+  render();
+}
+function finishAssess(){
+  if (state.failedPrereqs.length) go('teach'); else go('surface');
+}
+function classify(kind){
+  state.classification = kind;
+  if (kind === 'a') go('raise_rigor');
+  else if (kind === 'b') { state.reasonMode='justify'; go('reason'); }
+  else if (kind === 'c') go('recheck');
+  else { state.reasonMode='escalate'; go('reason'); }
+}
+function escalate(){ if (state.escalation < 3) state.escalation++; render(); }
+function answerCfu(ok){
+  state.cfuResults[state.cfuIdx] = ok;
+  state.cfuIdx++;
+  render();
+}
+function finishCfu(){
+  if (state.cfuResults.every(r => r === true)) go('transfer');
+  else { state.reasonMode='escalate'; if (state.escalation < 3) state.escalation++; go('reason'); }
+}
+
+function nodeMeta(id){
+  const meta = {
+    assess:{ title:'Assess understanding', desc:'Three objective checks — one per prerequisite.' },
+    teach:{ title:'Teach fundamentals', desc:'Re-teach the specific gap(s) found above.' },
+    surface:{ title:'Surface misconception', desc:'Present the comparison without correcting yet.' },
+    classify:{ title:'Classify response', desc:'Is the answer right or wrong? Is the reasoning right or wrong?' },
+    raise_rigor:{ title:'Raise the rigor', desc:'Right answer, right reasoning — confirm with a harder pair.' },
+    recheck:{ title:'Recheck arithmetic', desc:'Wrong answer, right reasoning — point out the mismatch.' },
+    reason:{ title:'Guided reasoning', desc:'Use the representation; escalate if still stuck.' },
+    check:{ title:'Check understanding', desc:'Two new comparison pairs, not the original numbers.' },
+    transfer:{ title:'Transfer', desc:'Bridge to a realistic context: rainfall amounts.' },
+  };
+  return meta[id];
+}
+
+function render(){
+  let html = '';
+  html += wfNode('assess') + assessBody();
+  html += connectorPill('assess','teach','Gap found');
+  html += wfNode('teach') + teachBody();
+  html += connector();
+  html += wfNode('surface') + surfaceBody();
+  html += connector();
+  html += wfNode('classify') + classifyBody();
+  html += connector();
+  html += wfNode('raise_rigor') + raiseRigorBody();
+  html += connector();
+  html += wfNode('recheck') + recheckBody();
+  html += connector();
+  html += wfNode('reason') + reasonBody();
+  html += connector();
+  html += wfNode('check') + checkBody();
+  html += connector();
+  html += wfNode('transfer') + transferBody();
+  html += '</div>';
+
+  wfEl.innerHTML = html;
+
+  const info = currentInfo();
+  part3El.textContent =
+`CURRENT NODE: ${state.current}${state.current==='reason' && state.escalation>0 ? ' (escalation level ' + state.escalation + ' of 3)' : ''}
+INSTRUCTION: ${info.instr}
+FAILED PREREQUISITES (if any): ${state.failedPrereqs.length ? state.failedPrereqs.join(', ') : 'none'}
+PATH TAKEN SO FAR: ${state.visited.join(' -> ')}`;
+
+  const group = nodeGroup(state.current);
+  mapNodes.forEach(n => {
+    const groups = n.dataset.group.split(' ');
+    const on = groups.includes(group);
+    n.classList.toggle('on', on); n.classList.toggle('dim', !on);
+  });
+  mapEdges.forEach(e => {
+    const groups = e.dataset.group.split(' ');
+    e.classList.toggle('on', groups.includes(group));
+  });
+}
+
+function nodeGroup(id){ return id; }
+
+function wfNode(id){
+  const cls = id === state.current ? 'current' : (state.visited.includes(id) ? 'visited' : 'pending');
+  const m = nodeMeta(id);
+  let badge = '';
+  if (id === 'reason' && state.escalation > 0) badge = `<div class="badge">↻ level ${state.escalation}/3</div>`;
+  return `<div class="wf-node ${cls}" id="wf-${id}"><div class="t">${m.title}</div><div class="d">${m.desc}</div>${badge}`;
+}
+
+function connector(){ return `</div><div class="wf-connector"><div class="wf-line"></div></div>`; }
+function connectorPill(from,to,label){
+  return `</div><div class="wf-connector"><span class="pill">${label} \u2192</span></div>`;
+}
+
+function assessBody(){
+  if (state.current !== 'assess') return moLine('assess') || '';
+  if (state.assessIdx < 3){
+    const q = assessQs[state.assessIdx];
+    return `<div class="qbox"><div class="qmeta">Question ${state.assessIdx+1} of 3 — ${q.name}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="wf-actions">
+        <button class="abtn small" onclick="answerAssess(true)">Student answers correctly</button>
+        <button class="abtn alt small" onclick="answerAssess(false)">Student answers incorrectly</button>
+      </div></div>`;
+  }
+  const failed = state.failedPrereqs;
+  return `<div class="qbox"><div class="qmeta">All 3 checked. ${failed.length ? 'Gap(s): ' + failed.join(', ') : 'All prerequisites solid.'}</div>
+    <div class="wf-actions"><button class="abtn" onclick="finishAssess()">${failed.length ? 'Continue to remediation' : 'Continue to surface'}</button></div></div>`;
+}
+function teachBody(){
+  if (state.current !== 'teach') return '';
+  return `<div class="qbox"><div class="qtext">Re-teaching: ${state.failedPrereqs.join(', ') || 'prerequisite'}.</div>
+    <div class="wf-actions"><button class="abtn" onclick="go('surface')">Fundamentals taught — continue</button></div></div>` + moLineBlock(teachInfo().mo);
+}
+function surfaceBody(){
+  if (state.current !== 'surface') return '';
+  return `<div class="wf-actions"><button class="abtn" onclick="go('classify')">Continue</button></div>` + moLineBlock(nodeInfo('surface').mo);
+}
+function classifyBody(){
+  if (state.current !== 'classify') return '';
+  return `<div class="qbox"><div class="qmeta">Simulate the student's response type:</div>
+    <div class="wf-actions">
+      <button class="abtn small" onclick="classify('a')">Right answer + right reasoning</button>
+      <button class="abtn alt small" onclick="classify('b')">Right answer, wrong/no reasoning</button>
+      <button class="abtn alt small" onclick="classify('c')">Wrong answer, right reasoning</button>
+      <button class="abtn alt small" onclick="classify('d')">Wrong answer + wrong reasoning</button>
+    </div></div>`;
+}
+function raiseRigorBody(){
+  if (state.current !== 'raise_rigor') return '';
+  return `<div class="wf-actions"><button class="abtn" onclick="go('check')">Confirmed — continue</button></div>` + moLineBlock(nodeInfo('raise_rigor').mo);
+}
+function recheckBody(){
+  if (state.current !== 'recheck') return '';
+  return `<div class="wf-actions">
+      <button class="abtn" onclick="go('check')">Student self-corrected</button>
+      <button class="abtn alt" onclick="(function(){state.reasonMode='escalate'; go('reason');})()">Still stuck</button>
+    </div>` + moLineBlock(nodeInfo('recheck').mo);
+}
+function reasonBody(){
+  if (state.current !== 'reason') return '';
+  const maxed = state.escalation >= 3;
+  return `<div class="wf-actions">
+      <button class="abtn" onclick="go('check')">Student understands</button>
+      <button class="abtn alt" onclick="escalate()" ${maxed ? 'disabled' : ''}>${maxed ? 'Max scaffolding reached' : 'Still confused — escalate'}</button>
+    </div>` + moLineBlock(currentInfo().mo);
+}
+function checkBody(){
+  if (state.current !== 'check') return '';
+  if (state.cfuIdx < 2){
+    const q = cfuQs[state.cfuIdx];
+    return `<div class="qbox"><div class="qmeta">CFU question ${state.cfuIdx+1} of 2</div><div class="qtext">${q.q}</div>
+      <div class="wf-actions">
+        <button class="abtn small" onclick="answerCfu(true)">Student answers correctly</button>
+        <button class="abtn alt small" onclick="answerCfu(false)">Student answers incorrectly</button>
+      </div></div>`;
+  }
+  const pass = state.cfuResults.every(r => r === true);
+  return `<div class="qbox"><div class="qmeta">${pass ? 'Both correct.' : 'At least one missed — back to guided reasoning.'}</div>
+    <div class="wf-actions"><button class="abtn" onclick="finishCfu()">${pass ? 'Continue to transfer' : 'Return to guided reasoning'}</button></div></div>`;
+}
+function transferBody(){
+  if (state.current !== 'transfer') return '';
+  return `<div class="wf-actions"><span style="font-size:12.5px; color:var(--ink-soft);">Session complete.</span></div>` + moLineBlock(nodeInfo('transfer').mo);
+}
+
+function moLine(id){ return state.current === id ? moLineBlock(nodeInfo(id).mo) : ''; }
+function moLineBlock(text){ return `<div class="mo-line"><div class="who">Mo says</div><div class="txt">${text}</div></div>`; }
+
+function nodeInfo(id){
+  const map = {
+    surface:{ instr:'Present 0.45 vs 0.9 and let the student answer and explain, without correcting.',
+      mo:"Here's one for you: which is bigger, zero point four five, or zero point nine?" },
+    raise_rigor:{ instr:'Right answer, right reasoning. Confirm with a harder comparison before advancing.',
+      mo:"Nice work — let's try a trickier one: which is bigger, zero point seven, or zero point six eight?" },
+    recheck:{ instr:"Wrong answer, right reasoning. Point out the mismatch and ask the student to recheck.",
+      mo:"Hmm, wait — you just said the point nine piece was bigger, but you answered zero point four five. Want to check that again?" },
+    check:{ instr:'Ask two new comparison pairs (not the original numbers) to confirm the idea transfers.',
+      mo:"Let's try a couple more: which is bigger, zero point three or zero point two seven?" },
+    transfer:{ instr:'Bridge to a realistic context: comparing rainfall amounts.',
+      mo:"Let's use that idea somewhere real — one town got zero point four inches of rain, another got zero point seven five inches. Which town got more rain?" },
+  };
+  return map[id];
+}
+function teachInfo(){
+  const gap = state.failedPrereqs[0] || 'a prerequisite';
+  return { instr:`Gap found in: ${state.failedPrereqs.join(', ')}. Re-teach before returning.`,
+    mo:`Let's back up a second — before we compare decimals, let's make sure ${gap} makes sense first.` };
+}
+function currentInfo(){
+  if (state.current === 'assess') return { instr:'Ask three objective checks, one per prerequisite, before deciding.' };
+  if (state.current === 'teach') return teachInfo();
+  if (state.current === 'classify') return { instr:'Determine whether the answer and the reasoning were each right or wrong — four possible outcomes.' };
+  if (state.current === 'reason'){
+    if (state.escalation === 0) return reasonByLevel[0][state.reasonMode];
+    return reasonByLevel[state.escalation];
+  }
+  return nodeInfo(state.current) || {instr:'', mo:''};
+}
+
+render();
+</script>
+</body>
+</html>
